@@ -15,8 +15,6 @@
     .badge { background: rgba(255,255,255,0.22); padding: 4px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
 
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .closed-banner { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 12px; font-weight: 700; text-align: center; margin-bottom: 12px; font-size: 0.88rem; }
-
     .nav-tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; margin-bottom: 14px; }
     .nav-tab { flex: 1; text-align: center; padding: 9px 0; font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 8px; }
     .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
@@ -67,30 +65,25 @@
 <body>
 
   <header>
-    <h1>🥖 Anvar Bakery</h1>
+    <h1>🥖 Anvar Bakery (24/7)</h1>
     <span class="badge">🚚 Bepul • 💵 Naqd</span>
   </header>
 
   <div class="container">
-    <div class="closed-banner hidden" id="closed-banner">🔴 Hozirda Labzak filiali yopiq (Ish vaqti tugagan).</div>
-
     <div class="nav-tabs">
       <div class="nav-tab active" id="tb-catalog" onclick="switchTab('catalog')">🥖 Katalog</div>
       <div class="nav-tab" id="tb-history" onclick="switchTab('history')">📦 Buyurtmalar</div>
       <div class="nav-tab" id="tb-profile" onclick="switchTab('profile')">👤 Profilim</div>
     </div>
 
-    <!-- 1. KATALOG -->
     <div id="vw-catalog">
       <div id="product-list">Yuklanmoqda...</div>
     </div>
 
-    <!-- 2. BUYURTMALARIM -->
     <div id="vw-history" class="hidden">
       <div id="history-list">Yuklanmoqda...</div>
     </div>
 
-    <!-- 3. MIJOZ PROFILI (MA'LUMOTLAR BAZASI) -->
     <div id="vw-profile" class="hidden">
       <div class="card">
         <h3 style="font-size:1rem; margin-bottom:10px;">👤 Shaxsiy ma'lumotlar bazasi</h3>
@@ -104,24 +97,14 @@
             <div style="font-weight:800; font-size:1.1rem; color:#16a34a;" id="prof-sum">0 so'm</div>
           </div>
         </div>
-        <div class="form-group">
-          <label>Ismingiz</label>
-          <input type="text" class="form-control" id="prof-name">
-        </div>
-        <div class="form-group">
-          <label>Telefon raqamingiz</label>
-          <input type="tel" class="form-control" id="prof-phone" placeholder="+998 90 123 45 67">
-        </div>
-        <div class="form-group">
-          <label>Doimiy yetkazib berish manzili</label>
-          <input type="text" class="form-control" id="prof-addr" placeholder="Tuman, ko'cha, do'kon nomi">
-        </div>
+        <div class="form-group"><label>Ismingiz</label><input type="text" class="form-control" id="prof-name"></div>
+        <div class="form-group"><label>Telefon raqamingiz</label><input type="tel" class="form-control" id="prof-phone" placeholder="+998 90 123 45 67"></div>
+        <div class="form-group"><label>Doimiy yetkazib berish manzili</label><input type="text" class="form-control" id="prof-addr"></div>
         <button class="btn-submit" style="width:100%" onclick="saveProfile()">💾 Ma'lumotlarni saqlash</button>
       </div>
     </div>
   </div>
 
-  <!-- Savat paneli -->
   <div class="cart-bar" id="cart-bar">
     <div>
       <div class="cart-hint" id="cart-hint">Kamida 2 ta mahsulot tanlang</div>
@@ -130,20 +113,14 @@
     <button class="btn-submit" id="btn-next" onclick="openCheckoutModal()" disabled>Davom etish</button>
   </div>
 
-  <!-- Buyurtma berish / Tahrirlash modali -->
   <div class="modal-backdrop hidden" id="checkout-modal">
     <div class="modal-sheet">
       <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem; margin-bottom:14px;">
         <span id="modal-heading">📋 Buyurtmani tasdiqlash</span>
         <span style="cursor:pointer; color:var(--muted)" onclick="closeCheckoutModal()">✕</span>
       </div>
-
       <input type="hidden" id="edit-order-id">
-      <div class="form-group">
-        <label>Telefon raqamingiz *</label>
-        <input type="tel" class="form-control" id="inp-phone" value="+998 ">
-      </div>
-
+      <div class="form-group"><label>Telefon raqamingiz *</label><input type="tel" class="form-control" id="inp-phone" value="+998 "></div>
       <div class="form-group" id="delivery-switch-group">
         <label>Qabul qilish usuli (Labzak dan)</label>
         <div class="radio-row">
@@ -151,21 +128,18 @@
           <div class="radio-btn" id="opt-pickup" onclick="setDelivery('pickup')">🏃 Olib ketish</div>
         </div>
       </div>
-
       <div class="form-group" id="group-address">
         <label>Manzil *</label>
         <input type="text" class="form-control" id="inp-address" placeholder="Manzil yoki mo'ljal">
         <button type="button" class="btn-gps" id="btn-gps" onclick="getGPS()">📍 Hozirgi GPS lokatsiyani biriktirish</button>
       </div>
-
       <div id="summary-box" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.85rem; margin:12px 0; border:1px solid var(--border);"></div>
-
       <button class="btn-submit" id="btn-confirm" style="width:100%" onclick="submitOrder()">✅ Tasdiqlash (Naqd)</button>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://SIZNING-SERVER.onrender.com"; // Render URL manzilingizni yozing
+    const API_URL = "https://anvarbakerymain-py.onrender.com"; // Render URL manzilingizni tekshiring
     const MIN_ITEMS = 2;
 
     const tg = window.Telegram?.WebApp;
@@ -173,14 +147,9 @@
 
     const tgUser = tg?.initDataUnsafe?.user || {};
     const userId = tgUser.id || 0;
-    const clientName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Mijoz";
+    const clientName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").replace(/‽/g, "").trim() || "Mijoz";
 
-    let products = [];
-    let cart = {};
-    let deliveryType = "delivery";
-    let coords = { lat: null, lng: null };
-    let shopOpen = true;
-    let userProfile = {};
+    let products = [], cart = {}, deliveryType = "delivery", coords = { lat: null, lng: null }, userProfile = {};
 
     const STATUS_UZ = {
       NEW: "🆕 Qabul kutilmoqda",
@@ -192,20 +161,12 @@
 
     async function init() {
       try {
-        const [stRes, prRes, pfRes] = await Promise.all([
-          fetch(`${API_URL}/api/status`),
+        const [prRes, pfRes] = await Promise.all([
           fetch(`${API_URL}/api/products`),
           fetch(`${API_URL}/api/users/${userId}`)
         ]);
-        const stData = await stRes.json();
-        shopOpen = stData.shop_status === "OPEN";
-        document.getElementById("closed-banner").classList.toggle("hidden", shopOpen);
-
-        const prData = await prRes.json();
-        products = prData.products || [];
-
-        const pfData = await pfRes.json();
-        userProfile = pfData.profile || {};
+        products = (await prRes.json()).products || [];
+        userProfile = (await pfRes.json()).profile || {};
         fillProfileUI();
       } catch (e) {}
       renderProducts();
@@ -228,9 +189,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ full_name, phone, last_address })
       });
-      userProfile.full_name = full_name;
-      userProfile.phone = phone;
-      userProfile.last_address = last_address;
+      userProfile = { ...userProfile, full_name, phone, last_address };
       alert("✅ Ma'lumotlaringiz bazaga saqlandi!");
     }
 
@@ -276,11 +235,7 @@
       const hint = document.getElementById("cart-hint");
       const btn = document.getElementById("btn-next");
 
-      if (!shopOpen) {
-        hint.classList.remove("ok");
-        hint.innerText = "Do'kon yopiq";
-        btn.disabled = true;
-      } else if (qty < MIN_ITEMS) {
+      if (qty < MIN_ITEMS) {
         hint.classList.remove("ok");
         hint.innerText = qty === 0 ? `Kamida ${MIN_ITEMS} ta tanlang` : `Yana ${MIN_ITEMS - qty} ta qo'shing`;
         btn.disabled = true;
@@ -334,9 +289,7 @@
       document.getElementById("checkout-modal").classList.remove("hidden");
     }
 
-    function closeCheckoutModal() {
-      document.getElementById("checkout-modal").classList.add("hidden");
-    }
+    function closeCheckoutModal() { document.getElementById("checkout-modal").classList.add("hidden"); }
 
     async function submitOrder() {
       const editId = document.getElementById("edit-order-id").value;
@@ -383,11 +336,9 @@
       if (data.ok) {
         cart = {};
         coords = { lat: null, lng: null };
-        closeModal();
+        closeCheckoutModal();
         renderProducts();
         switchTab("history");
-      } else {
-        alert(data.error || "Xatolik");
       }
     }
 
