@@ -104,14 +104,12 @@
   </div>
 
   <div class="container">
-    <!-- 1. ASOSIY KATALOG -->
     <div id="view-home">
       <div class="product-grid" id="product-grid">
         <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">Yuklanmoqda...</div>
       </div>
     </div>
 
-    <!-- 2. SAVATCHA -->
     <div id="view-cart" class="hidden">
       <h2 style="font-size:1.05rem; margin-bottom:12px;">🛒 Sizning savatingiz</h2>
       <div id="cart-items-list"></div>
@@ -129,7 +127,6 @@
       </div>
     </div>
 
-    <!-- 3. BUYURTMALAR TARIXI -->
     <div id="view-history" class="hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <h2 style="font-size:1.05rem;">📜 Buyurtmalarim</h2>
@@ -138,7 +135,6 @@
       <div id="history-list">Yuklanmoqda...</div>
     </div>
 
-    <!-- 4. MIJOZ PROFILI (TAHRIRLASH) -->
     <div id="view-profile" class="hidden">
       <h2 style="font-size:1.05rem; margin-bottom:12px;">👤 Mening profilim</h2>
       <div class="stat-row">
@@ -169,14 +165,12 @@
       </div>
     </div>
 
-    <!-- 5. FILIALLARIMIZ -->
     <div id="view-branches" class="hidden">
       <h2 style="font-size:1.05rem; margin-bottom:12px;">📍 Filiallarimiz (9 ta)</h2>
       <div id="branches-list"></div>
     </div>
   </div>
 
-  <!-- BUYURTMANI RASMIYLASHTIRISH / TAHRIRLASH MODALI -->
   <div class="modal hidden" id="checkout-modal">
     <div class="modal-content">
       <h3 id="modal-title" style="margin-bottom:12px;">📋 Buyurtmani rasmiylashtirish</h3>
@@ -232,7 +226,16 @@
     if (tg) tg.expand();
 
     const tgUser = tg?.initDataUnsafe?.user || {};
-    const userId = tgUser.id || 0;
+    function resolveUserId() {
+      if (tgUser.id) return Number(tgUser.id);
+      let guest = localStorage.getItem("anvar_guest_id");
+      if (!guest) {
+        guest = String(-Math.floor(100000000 + Math.random() * 899999999));
+        localStorage.setItem("anvar_guest_id", guest);
+      }
+      return Number(guest);
+    }
+    const userId = resolveUserId();
     const defaultClientName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").replace(/‽/g, "").trim() || "";
 
     const BRANCHES = [
@@ -256,6 +259,7 @@
     };
 
     let PRODUCTS = [];
+    let myOrdersCache = [];
     let cart = {};
     let activeCat = 'all';
     let searchQuery = '';
@@ -263,15 +267,19 @@
     let coords = { lat: null, lng: null };
     let currentView = 'home';
 
-    function detectCategory(name) {
-      const n = (name || "").toLowerCase();
+    function esc(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function detectCategory(p) {
+      if (p.category && ["hotdog", "burger", "bread"].includes(p.category)) return p.category;
+      const n = (p.name || "").toLowerCase();
       if (n.includes("hot") || n.includes("xot")) return "hotdog";
       if (n.includes("burger") || n.includes("gamburger")) return "burger";
       return "bread";
     }
 
-    function detectIcon(name) {
-      const cat = detectCategory(name);
+    function detectIcon(cat) {
       if (cat === "hotdog") return "🌭";
       if (cat === "burger") return "🍔";
       return "🥖";
@@ -282,11 +290,10 @@
         const res = await fetch(`${API_URL}/api/products`);
         const data = await res.json();
         if (data.ok) {
-          PRODUCTS = (data.products || []).map(p => ({
-            ...p,
-            category: detectCategory(p.name),
-            icon: detectIcon(p.name)
-          }));
+          PRODUCTS = (data.products || []).map(p => {
+            const cat = detectCategory(p);
+            return { ...p, category: cat, icon: detectIcon(cat) };
+          });
           renderProducts();
         }
       } catch (e) {}
@@ -298,7 +305,7 @@
         const pfData = await pfRes.json();
         if (pfData.ok && pfData.profile) {
           const p = pfData.profile;
-          const nameVal = p.full_name || defaultClientName;
+          const nameVal = (p.full_name && p.full_name !== "Mijoz") ? p.full_name : defaultClientName;
           document.getElementById("order-name").value = nameVal;
           document.getElementById("prof-name").value = nameVal;
           if (p.phone) {
@@ -387,13 +394,13 @@
 
       filtered.forEach(p => {
         const qty = cart[p.id] || 0;
-        const visual = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : p.icon;
+        const visual = p.image_url ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}">` : p.icon;
         grid.innerHTML += `
           <div class="prod-card">
             <div>
               <div class="prod-icon">${visual}</div>
-              <div class="prod-name">${p.name}</div>
-              <div class="prod-meta">${p.description ? "📦 " + p.description : ""}</div>
+              <div class="prod-name">${esc(p.name)}</div>
+              <div class="prod-meta">${p.description ? "📦 " + esc(p.description) : ""}</div>
             </div>
             <div>
               <div class="prod-price">${Number(p.price).toLocaleString()} so'm</div>
@@ -456,7 +463,7 @@
         list.innerHTML += `
           <div style="background:white; padding:12px; border-radius:12px; margin-bottom:8px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
             <div>
-              <b style="font-size:0.9rem;">${p.name}</b>
+              <b style="font-size:0.9rem;">${esc(p.name)}</b>
               <div style="font-size:0.75rem; color:var(--muted);">${Number(p.price).toLocaleString()} so'm × ${qty} ta</div>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
@@ -560,6 +567,11 @@
       );
     }
 
+    function openCheckoutById(orderId = null) {
+      const editOrder = orderId ? myOrdersCache.find(x => x.id === orderId) : null;
+      openCheckout(editOrder);
+    }
+
     function openCheckout(editOrder = null) {
       document.getElementById("edit-order-id").value = editOrder ? editOrder.id : "";
       document.getElementById("modal-title").innerText = editOrder ? `✏️ Buyurtma №${editOrder.id} ni tahrirlash` : "📋 Buyurtmani rasmiylashtirish";
@@ -659,11 +671,12 @@
       try {
         const res = await fetch(`${API_URL}/api/orders?role=client&user_id=${userId}`);
         const data = await res.json();
-        if (!data.orders || data.orders.length === 0) {
+        myOrdersCache = data.orders || [];
+        if (myOrdersCache.length === 0) {
           list.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">Buyurtmalar tarixi bo'sh.</div>`;
           return;
         }
-        list.innerHTML = data.orders.map(o => {
+        list.innerHTML = myOrdersCache.map(o => {
           const canEdit = o.status === "NEW";
           return `
             <div style="background:white; padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border);">
@@ -671,12 +684,12 @@
                 <b>Buyurtma №${o.id}</b>
                 <span class="status-badge status-${o.status}">${STATUS_UZ[o.status] || o.status}</span>
               </div>
-              <div style="font-size:0.84rem; white-space:pre-line; margin-bottom:6px;">${o.items_text}</div>
-              <div style="font-size:0.76rem; color:var(--muted); margin-bottom:4px;">📞 ${o.phone} • 📍 ${o.address}</div>
+              <div style="font-size:0.84rem; white-space:pre-line; margin-bottom:6px;">${esc(o.items_text)}</div>
+              <div style="font-size:0.76rem; color:var(--muted); margin-bottom:4px;">📞 ${esc(o.phone)} • 📍 ${esc(o.address)}</div>
               <b style="color:var(--primary-dark);">💵 Naqd: ${Number(o.total_amount).toLocaleString()} so'm</b>
               ${canEdit ? `
                 <div class="order-btns">
-                  <button class="btn-sm btn-edit" onclick='openCheckout(${JSON.stringify(o)})'>✏️ Tahrirlash</button>
+                  <button class="btn-sm btn-edit" onclick="openCheckoutById(${o.id})">✏️ Tahrirlash</button>
                   <button class="btn-sm btn-cancel" onclick="cancelMyOrder(${o.id})">❌ Bekor qilish</button>
                 </div>
               ` : ""}
