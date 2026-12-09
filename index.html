@@ -3,51 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Anvar Bakery — Buyurtma berish</title>
+  <title>Anvar Bakery — Xaridor</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --primary: #d97706; --primary-dark: #b45309; --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    :root {
+      --primary: #d97706;
+      --primary-dark: #b45309;
+      --bg: #f3f6fa;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --nav-height: 62px;
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
+    body { background-color: var(--bg); color: var(--text); padding-bottom: calc(var(--nav-height) + 25px); }
 
-    header { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; padding: 15px 18px; position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { font-size: 1.15rem; font-weight: 700; }
-    .badge { background: rgba(255,255,255,0.22); padding: 4px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+    .top-header { background: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--border); }
+    .brand-title { font-size: 1.12rem; font-weight: 800; color: var(--primary-dark); }
+    .user-pill { background: #fffbeb; color: var(--primary-dark); border: 1px solid #fde68a; padding: 4px 10px; border-radius: 20px; font-size: 0.76rem; font-weight: 700; }
 
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
-    .nav-tabs { display: flex; background: #e2e8f0; border-radius: 10px; padding: 3px; margin-bottom: 14px; }
-    .nav-tab { flex: 1; text-align: center; padding: 9px 0; font-size: 0.82rem; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 8px; }
-    .nav-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .search-box { padding: 10px 16px; background: #fff; }
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-wrap input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px 10px 36px; font-size: 0.9rem; outline: none; }
+    .search-icon { position: absolute; left: 12px; color: var(--muted); }
 
-    .card { background: var(--surface); border-radius: 14px; border: 1px solid var(--border); padding: 12px; margin-bottom: 12px; }
-    .product-card { display: flex; align-items: center; gap: 12px; }
-    .product-img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; background: #fef3c7; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 1.9rem; }
-    .product-info { flex: 1; min-width: 0; }
-    .product-info h3 { font-size: 0.96rem; margin-bottom: 3px; }
-    .product-desc { font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
-    .product-price { font-size: 0.94rem; font-weight: 800; color: var(--primary-dark); }
+    .cat-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+    .cat-scroll::-webkit-scrollbar { display: none; }
+    .cat-item { background: var(--bg); border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 0.82rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .cat-item.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-    .counter { display: flex; align-items: center; gap: 7px; }
-    .btn-counter { width: 32px; height: 32px; border-radius: 8px; border: none; background: #f1f5f9; font-size: 1.15rem; font-weight: bold; cursor: pointer; }
-    .btn-counter.add { background: var(--primary); color: white; }
-    .count-display { font-weight: 700; min-width: 18px; text-align: center; }
+    .container { padding: 12px 16px; max-width: 600px; margin: 0 auto; }
+    .product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .prod-card { background: #fff; border-radius: 14px; border: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+    .prod-icon { height: 78px; background: #fed7aa; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin-bottom: 8px; overflow: hidden; }
+    .prod-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .prod-name { font-size: 0.88rem; font-weight: 700; margin-bottom: 2px; }
+    .prod-meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+    .prod-price { font-size: 0.95rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 8px; }
+    .btn-add-cart { background: var(--primary); color: white; border: none; border-radius: 8px; padding: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-add-cart:disabled { opacity: 0.45; cursor: not-allowed; }
+    .counter-wrap { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 8px; padding: 2px; }
+    .btn-qty { width: 30px; height: 30px; border: none; background: white; border-radius: 6px; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
 
-    .cart-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid var(--border); padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; z-index: 40; }
-    .cart-hint { font-size: 0.74rem; color: #dc2626; font-weight: 600; }
-    .cart-hint.ok { color: #16a34a; }
-    .cart-total-val { font-size: 1.12rem; font-weight: 800; }
-    .btn-submit { background: var(--primary); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
-    .btn-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-height); background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; color: var(--muted); text-decoration: none; font-size: 0.68rem; font-weight: 600; cursor: pointer; position: relative; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn span.icon { font-size: 1.25rem; margin-bottom: 2px; }
+    .cart-badge { position: absolute; top: -4px; right: 2px; background: var(--danger); color: white; font-size: 0.65rem; font-weight: 800; padding: 2px 5px; border-radius: 10px; }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
-    .modal-sheet { background: white; width: 100%; max-width: 600px; border-radius: 20px 20px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 200; display: flex; align-items: flex-end; }
+    .modal-content { background: white; width: 100%; max-width: 600px; margin: 0 auto; border-radius: 20px 20px 0 0; padding: 20px; max-height: 90vh; overflow-y: auto; }
     .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
-    .form-control { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.94rem; background: #f8fafc; }
+    .form-group label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .form-group input { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.9rem; outline: none; background: #f8fafc; }
+
     .radio-row { display: flex; gap: 8px; }
-    .radio-btn { flex: 1; text-align: center; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .radio-btn { flex: 1; text-align: center; padding: 9px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
     .radio-btn.selected { border-color: var(--primary); background: #fffbeb; color: var(--primary-dark); }
-    .btn-gps { width: 100%; margin-top: 6px; padding: 10px; border-radius: 10px; border: 1px dashed var(--primary); background: #fffbeb; color: var(--primary-dark); font-weight: 600; font-size: 0.84rem; cursor: pointer; }
+    .btn-gps { width: 100%; margin-top: 6px; padding: 9px; border-radius: 10px; border: 1px dashed var(--primary); background: #fffbeb; color: var(--primary-dark); font-weight: 700; font-size: 0.82rem; cursor: pointer; }
 
     .status-badge { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: #dbeafe; color: #1e40af; }
     .status-COLLECTING { background: #fef3c7; color: #92400e; }
@@ -64,82 +79,118 @@
 </head>
 <body>
 
-  <header>
-    <h1>🥖 Anvar Bakery (24/7)</h1>
-    <span class="badge">🚚 Bepul • 💵 Naqd</span>
+  <header class="top-header">
+    <div class="brand-title">🥖 Anvar Bakery</div>
+    <div class="user-pill" id="user-display">🚚 Bepul • 💵 Naqd</div>
   </header>
 
+  <div id="top-filters">
+    <div class="search-box">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="Mahsulotlarni qidirish..." oninput="handleSearch()">
+      </div>
+    </div>
+
+    <div class="cat-scroll">
+      <div class="cat-item active" onclick="filterCat('all', this)">Barchasi</div>
+      <div class="cat-item" onclick="filterCat('hotdog', this)">🌭 Hot-dog</div>
+      <div class="cat-item" onclick="filterCat('burger', this)">🍔 Gamburger</div>
+      <div class="cat-item" onclick="filterCat('bread', this)">🥖 Baton va Qolipli</div>
+    </div>
+  </div>
+
   <div class="container">
-    <div class="nav-tabs">
-      <div class="nav-tab active" id="tb-catalog" onclick="switchTab('catalog')">🥖 Katalog</div>
-      <div class="nav-tab" id="tb-history" onclick="switchTab('history')">📦 Buyurtmalar</div>
-      <div class="nav-tab" id="tb-profile" onclick="switchTab('profile')">👤 Profilim</div>
+    <!-- 1. ASOSIY KATALOG -->
+    <div id="view-home">
+      <div class="product-grid" id="product-grid">
+        <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--muted);">Yuklanmoqda...</div>
+      </div>
     </div>
 
-    <div id="vw-catalog">
-      <div id="product-list">Yuklanmoqda...</div>
+    <!-- 2. SAVATCHA -->
+    <div id="view-cart" class="hidden">
+      <h2 style="font-size:1.05rem; margin-bottom:12px;">🛒 Sizning savatingiz</h2>
+      <div id="cart-items-list"></div>
+      <div id="cart-summary" class="hidden" style="margin-top:14px; background:white; padding:14px; border-radius:12px; border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; font-size:0.86rem;">
+          <span>Yetkazib berish:</span>
+          <b style="color:#16a34a;">0 so'm (Bepul)</b>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+          <span>Mahsulotlar jami:</span>
+          <b id="summary-total" style="font-size:1.05rem;">0 so'm</b>
+        </div>
+        <div id="min-qty-warning" style="color:#dc2626; font-size:0.78rem; font-weight:700; margin-bottom:8px;"></div>
+        <button class="btn-add-cart" id="btn-open-checkout" style="padding:12px; font-size:0.92rem;" onclick="openCheckout()">Buyurtmani rasmiylashtirish</button>
+      </div>
     </div>
 
-    <div id="vw-history" class="hidden">
+    <!-- 3. BUYURTMALAR TARIXI -->
+    <div id="view-history" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h2 style="font-size:1.05rem;">📜 Buyurtmalarim</h2>
+        <button onclick="loadHistory()" style="background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:8px; font-size:0.78rem; font-weight:700; cursor:pointer;">🔄 Yangilash</button>
+      </div>
       <div id="history-list">Yuklanmoqda...</div>
     </div>
 
-    <div id="vw-profile" class="hidden">
-      <div class="card">
-        <h3 style="font-size:1rem; margin-bottom:10px;">👤 Shaxsiy ma'lumotlar bazasi</h3>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; text-align:center;">
-          <div style="background:#f8fafc; padding:10px; border-radius:10px;">
-            <div style="font-size:0.72rem; color:var(--muted);">BUYURTMALAR</div>
-            <div style="font-weight:800; font-size:1.1rem;" id="prof-cnt">0 ta</div>
-          </div>
-          <div style="background:#f8fafc; padding:10px; border-radius:10px;">
-            <div style="font-size:0.72rem; color:var(--muted);">JAMI XARID</div>
-            <div style="font-weight:800; font-size:1.1rem; color:#16a34a;" id="prof-sum">0 so'm</div>
-          </div>
-        </div>
-        <div class="form-group"><label>Ismingiz</label><input type="text" class="form-control" id="prof-name"></div>
-        <div class="form-group"><label>Telefon raqamingiz</label><input type="tel" class="form-control" id="prof-phone" placeholder="+998 90 123 45 67"></div>
-        <div class="form-group"><label>Doimiy yetkazib berish manzili</label><input type="text" class="form-control" id="prof-addr"></div>
-        <button class="btn-submit" style="width:100%" onclick="saveProfile()">💾 Ma'lumotlarni saqlash</button>
-      </div>
+    <!-- 4. FILIALLARIMIZ -->
+    <div id="view-branches" class="hidden">
+      <h2 style="font-size:1.05rem; margin-bottom:12px;">📍 Filiallarimiz (9 ta)</h2>
+      <div id="branches-list"></div>
     </div>
   </div>
 
-  <div class="cart-bar" id="cart-bar">
-    <div>
-      <div class="cart-hint" id="cart-hint">Kamida 2 ta mahsulot tanlang</div>
-      <div class="cart-total-val" id="cart-total">0 so'm</div>
-    </div>
-    <button class="btn-submit" id="btn-next" onclick="openCheckoutModal()" disabled>Davom etish</button>
-  </div>
-
-  <div class="modal-backdrop hidden" id="checkout-modal">
-    <div class="modal-sheet">
-      <div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.05rem; margin-bottom:14px;">
-        <span id="modal-heading">📋 Buyurtmani tasdiqlash</span>
-        <span style="cursor:pointer; color:var(--muted)" onclick="closeCheckoutModal()">✕</span>
-      </div>
+  <!-- BUYURTMANI RASMIYLASHTIRISH / TAHRIRLASH MODALI -->
+  <div class="modal hidden" id="checkout-modal">
+    <div class="modal-content">
+      <h3 id="modal-title" style="margin-bottom:12px;">📋 Buyurtmani rasmiylashtirish</h3>
       <input type="hidden" id="edit-order-id">
-      <div class="form-group"><label>Telefon raqamingiz *</label><input type="tel" class="form-control" id="inp-phone" value="+998 "></div>
-      <div class="form-group" id="delivery-switch-group">
-        <label>Qabul qilish usuli (Labzak dan)</label>
+
+      <div class="form-group">
+        <label>Ism va Familiya *</label>
+        <input type="text" id="order-name" placeholder="Ismingizni kiriting">
+      </div>
+      <div class="form-group">
+        <label>Telefon raqam *</label>
+        <input type="tel" id="order-phone" value="+998 ">
+      </div>
+
+      <div class="form-group" id="del-type-box">
+        <label>Qabul qilish usuli (Labzak sexidan)</label>
         <div class="radio-row">
           <div class="radio-btn selected" id="opt-delivery" onclick="setDelivery('delivery')">🚚 Bepul yetkazish</div>
           <div class="radio-btn" id="opt-pickup" onclick="setDelivery('pickup')">🏃 Olib ketish</div>
         </div>
       </div>
-      <div class="form-group" id="group-address">
-        <label>Manzil *</label>
-        <input type="text" class="form-control" id="inp-address" placeholder="Manzil yoki mo'ljal">
+
+      <div class="form-group" id="address-box">
+        <label>Yetkazib berish manzili *</label>
+        <input type="text" id="order-address" placeholder="Tuman, ko'cha, do'kon nomi">
         <button type="button" class="btn-gps" id="btn-gps" onclick="getGPS()">📍 Hozirgi GPS lokatsiyani biriktirish</button>
       </div>
-      <div id="summary-box" style="background:#f8fafc; padding:12px; border-radius:10px; font-size:0.85rem; margin:12px 0; border:1px solid var(--border);"></div>
-      <button class="btn-submit" id="btn-confirm" style="width:100%" onclick="submitOrder()">✅ Tasdiqlash (Naqd)</button>
+
+      <div style="background:#f8fafc; padding:10px; border-radius:10px; font-size:0.82rem; border:1px solid var(--border); margin-bottom:12px;">
+        💵 To'lov turi: <b>Faqat naqd pul</b> (buyurtma topshirilganda)
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn-add-cart" style="background:#f1f5f9; color:var(--text);" onclick="closeCheckout()">Bekor qilish</button>
+        <button class="btn-add-cart" id="btn-submit-order" onclick="submitOrder()">✅ Tasdiqlash</button>
+      </div>
     </div>
   </div>
 
+  <nav class="bottom-nav">
+    <div class="nav-btn active" id="btn-home" onclick="navTo('home')"><span class="icon">🏠</span><span>Asosiy</span></div>
+    <div class="nav-btn" id="btn-cart" onclick="navTo('cart')"><span class="icon">🛒</span><span>Savatcha</span><span class="cart-badge hidden" id="nav-cart-badge">0</span></div>
+    <div class="nav-btn" id="btn-history" onclick="navTo('history')"><span class="icon">📜</span><span>Tarix</span></div>
+    <div class="nav-btn" id="btn-branches" onclick="navTo('branches')"><span class="icon">📍</span><span>Filiallar</span></div>
+  </nav>
+
   <script>
-    const API_URL = "https://anvarbakerymain-py.onrender.com"; // Render URL manzilingizni tekshiring
+    const API_URL = "https://anvarbakerymain-py.onrender.com"; // Render server URL manzilingiz
     const MIN_ITEMS = 2;
 
     const tg = window.Telegram?.WebApp;
@@ -147,9 +198,19 @@
 
     const tgUser = tg?.initDataUnsafe?.user || {};
     const userId = tgUser.id || 0;
-    const clientName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").replace(/‽/g, "").trim() || "Mijoz";
+    const defaultClientName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ").replace(/‽/g, "").trim() || "";
 
-    let products = [], cart = {}, deliveryType = "delivery", coords = { lat: null, lng: null }, userProfile = {};
+    const BRANCHES = [
+      { name: "Toshkent sh., Labzak (Asosiy sex 24/7)", phone: "+998 90 120 00 28", map: "https://maps.google.com/?q=41.330466,69.261072" },
+      { name: "Toshkent sh., Olmazor", phone: "+998 91 120 00 28", map: "https://maps.google.com/?q=41.375364,69.200670" },
+      { name: "Toshkent sh., Sergeli", phone: "+998 77 120 00 28", map: "https://maps.google.com/?q=41.238235,69.258220" },
+      { name: "Qashqadaryo viloyati", phone: "+998 90 721 00 28", map: "https://maps.google.com/?q=39.115913,66.869208" },
+      { name: "Surxondaryo viloyati", phone: "+998 91 090 00 28", map: "https://maps.google.com/?q=37.979000,67.782548" },
+      { name: "Chirchiq shahri", phone: "+998 94 473 00 28" },
+      { name: "Andijon viloyati", phone: "+998 90 066 00 28" },
+      { name: "Jizzax viloyati", phone: "+998 91 010 00 28" },
+      { name: "Samarqand viloyati", phone: "+998 91 318 00 28" }
+    ];
 
     const STATUS_UZ = {
       NEW: "🆕 Qabul kutilmoqda",
@@ -159,217 +220,396 @@
       CANCELLED: "❌ Bekor qilindi"
     };
 
-    async function init() {
+    let PRODUCTS = [];
+    let cart = {};
+    let activeCat = 'all';
+    let searchQuery = '';
+    let deliveryType = 'delivery';
+    let coords = { lat: null, lng: null };
+    let currentView = 'home';
+
+    function detectCategory(name) {
+      const n = (name || "").toLowerCase();
+      if (n.includes("hot") || n.includes("xot")) return "hotdog";
+      if (n.includes("burger") || n.includes("gamburger")) return "burger";
+      return "bread";
+    }
+
+    function detectIcon(name) {
+      const cat = detectCategory(name);
+      if (cat === "hotdog") return "🌭";
+      if (cat === "burger") return "🍔";
+      return "🥖";
+    }
+
+    async function fetchProductsLive() {
       try {
-        const [prRes, pfRes] = await Promise.all([
-          fetch(`${API_URL}/api/products`),
-          fetch(`${API_URL}/api/users/${userId}`)
-        ]);
-        products = (await prRes.json()).products || [];
-        userProfile = (await pfRes.json()).profile || {};
-        fillProfileUI();
+        const res = await fetch(`${API_URL}/api/products`);
+        const data = await res.json();
+        if (data.ok) {
+          PRODUCTS = (data.products || []).map(p => ({
+            ...p,
+            category: detectCategory(p.name),
+            icon: detectIcon(p.name)
+          }));
+          renderProducts();
+        }
       } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      if (defaultClientName) {
+        document.getElementById("user-display").innerText = `👤 ${defaultClientName}`;
+        document.getElementById("order-name").value = defaultClientName;
+      }
+      renderBranches();
+      await fetchProductsLive();
+
+      try {
+        const pfRes = await fetch(`${API_URL}/api/users/${userId}`);
+        const pfData = await pfRes.json();
+        if (pfData.ok && pfData.profile) {
+          if (pfData.profile.full_name) document.getElementById("order-name").value = pfData.profile.full_name;
+          if (pfData.profile.phone) document.getElementById("order-phone").value = pfData.profile.phone;
+          if (pfData.profile.last_address) document.getElementById("order-address").value = pfData.profile.last_address;
+        }
+      } catch (e) {}
+
+      // Har 4 soniyada admin qo'shgan mahsulotlar va buyurtma holatini real-vaqt yangilash
+      setInterval(() => {
+        fetchProductsLive();
+        if (currentView === 'history') loadHistory();
+      }, 4000);
+    });
+
+    function filterCat(cat, el) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-item').forEach(x => x.classList.remove('active'));
+      if (el) el.classList.add('active');
       renderProducts();
     }
 
-    function fillProfileUI() {
-      document.getElementById("prof-cnt").innerText = `${userProfile.order_count || 0} ta`;
-      document.getElementById("prof-sum").innerText = `${Number(userProfile.total_spent || 0).toLocaleString()} so'm`;
-      document.getElementById("prof-name").value = userProfile.full_name || clientName;
-      document.getElementById("prof-phone").value = userProfile.phone || "+998 ";
-      document.getElementById("prof-addr").value = userProfile.last_address || "";
-    }
-
-    async function saveProfile() {
-      const full_name = document.getElementById("prof-name").value.trim();
-      const phone = document.getElementById("prof-phone").value.trim();
-      const last_address = document.getElementById("prof-addr").value.trim();
-      await fetch(`${API_URL}/api/users/${userId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ full_name, phone, last_address })
-      });
-      userProfile = { ...userProfile, full_name, phone, last_address };
-      alert("✅ Ma'lumotlaringiz bazaga saqlandi!");
+    function handleSearch() {
+      searchQuery = document.getElementById("search-input").value.toLowerCase().trim();
+      renderProducts();
     }
 
     function renderProducts() {
-      const el = document.getElementById("product-list");
-      if (products.length === 0) {
-        el.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">Hozircha mahsulotlar mavjud emas.</div>`;
+      const grid = document.getElementById("product-grid");
+      if (PRODUCTS.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:45px 16px; color:var(--muted);">Hozircha mahsulotlar qo'shilmagan. Tez orada yangilanadi!</div>`;
+        updateCartBadge();
         return;
       }
-      el.innerHTML = products.map(p => {
-        const q = cart[p.id] || 0;
-        const img = p.image_url ? `<img class="product-img" src="${p.image_url}">` : `<div class="product-img">🥖</div>`;
-        return `
-          <div class="card product-card">
-            ${img}
-            <div class="product-info">
-              <h3>${p.name}</h3>
-              <div class="product-desc">${p.description || ""}</div>
-              <div class="product-price">${Number(p.price).toLocaleString()} so'm</div>
+
+      grid.innerHTML = "";
+      let filtered = activeCat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCat);
+      if (searchQuery) filtered = filtered.filter(p => p.name.toLowerCase().includes(searchQuery));
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:30px; color:var(--muted);">Bu bo'limda mahsulot topilmadi.</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const qty = cart[p.id] || 0;
+        const visual = p.image_url ? `<img src="${p.image_url}" alt="${p.name}">` : p.icon;
+        grid.innerHTML += `
+          <div class="prod-card">
+            <div>
+              <div class="prod-icon">${visual}</div>
+              <div class="prod-name">${p.name}</div>
+              <div class="prod-meta">${p.description ? "📦 " + p.description : ""}</div>
             </div>
-            <div class="counter">
-              ${q > 0 ? `<button class="btn-counter" onclick="changeQty(${p.id}, -1)">−</button><span class="count-display">${q}</span>` : ''}
-              <button class="btn-counter add" onclick="changeQty(${p.id}, 1)">+</button>
+            <div>
+              <div class="prod-price">${Number(p.price).toLocaleString()} so'm</div>
+              ${qty === 0 ? `
+                <button class="btn-add-cart" onclick="updateQty(${p.id}, 1)">+ Savatga</button>
+              ` : `
+                <div class="counter-wrap">
+                  <button class="btn-qty" onclick="updateQty(${p.id}, -1)">−</button>
+                  <span style="font-weight:700;">${qty}</span>
+                  <button class="btn-qty" onclick="updateQty(${p.id}, 1)">+</button>
+                </div>
+              `}
             </div>
           </div>
         `;
-      }).join("");
-      updateBar();
+      });
+      updateCartBadge();
     }
 
-    function changeQty(id, delta) {
-      cart[id] = (cart[id] || 0) + delta;
-      if (cart[id] <= 0) delete cart[id];
+    function updateQty(id, delta) {
+      const current = cart[id] || 0;
+      const next = current + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
       renderProducts();
+      renderCart();
     }
 
-    function updateBar() {
-      let sum = 0, qty = 0;
-      for (const [id, q] of Object.entries(cart)) {
-        const p = products.find(x => x.id == id);
-        if (p) { sum += p.price * q; qty += q; }
+    function updateCartBadge() {
+      const totalCount = Object.values(cart).reduce((a, b) => a + b, 0);
+      const badge = document.getElementById("nav-cart-badge");
+      if (totalCount > 0) {
+        badge.innerText = totalCount;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
       }
-      const hint = document.getElementById("cart-hint");
-      const btn = document.getElementById("btn-next");
+    }
 
-      if (qty < MIN_ITEMS) {
-        hint.classList.remove("ok");
-        hint.innerText = qty === 0 ? `Kamida ${MIN_ITEMS} ta tanlang` : `Yana ${MIN_ITEMS - qty} ta qo'shing`;
+    function renderCart() {
+      const list = document.getElementById("cart-items-list");
+      const summary = document.getElementById("cart-summary");
+      list.innerHTML = "";
+      let total = 0, totalQty = 0;
+      const entries = Object.entries(cart);
+
+      if (entries.length === 0) {
+        list.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">Savatchangiz bo'sh.</div>`;
+        summary.classList.add("hidden");
+        return;
+      }
+
+      summary.classList.remove("hidden");
+      entries.forEach(([id, qty]) => {
+        const p = PRODUCTS.find(item => item.id == id);
+        if (!p) return;
+        const sm = p.price * qty;
+        total += sm;
+        totalQty += qty;
+        list.innerHTML += `
+          <div style="background:white; padding:12px; border-radius:12px; margin-bottom:8px; border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <b style="font-size:0.9rem;">${p.name}</b>
+              <div style="font-size:0.75rem; color:var(--muted);">${Number(p.price).toLocaleString()} so'm × ${qty} ta</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn-qty" onclick="updateQty(${p.id}, -1)">−</button>
+              <b>${qty}</b>
+              <button class="btn-qty" onclick="updateQty(${p.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      });
+
+      document.getElementById("summary-total").innerText = total.toLocaleString() + " so'm";
+      const warn = document.getElementById("min-qty-warning");
+      const btn = document.getElementById("btn-open-checkout");
+      if (totalQty < MIN_ITEMS) {
+        warn.innerText = `⚠️ Bepul yetkazib berish uchun kamida ${MIN_ITEMS} ta tanlang (yana ${MIN_ITEMS - totalQty} ta)`;
         btn.disabled = true;
       } else {
-        hint.classList.add("ok");
-        hint.innerText = `Tanlandi: ${qty} ta • Dostavka: 0 so'm`;
+        warn.innerText = "";
         btn.disabled = false;
       }
-      document.getElementById("cart-total").innerText = sum.toLocaleString() + " so'm";
+    }
+
+    function renderBranches() {
+      const list = document.getElementById("branches-list");
+      list.innerHTML = BRANCHES.map(b => `
+        <div style="background:white; padding:12px; border-radius:12px; margin-bottom:8px; border:1px solid var(--border);">
+          <b>${b.name}</b>
+          <p style="font-size:0.8rem; color:var(--muted); margin:4px 0;">📞 ${b.phone}</p>
+          ${b.map
+            ? `<a href="${b.map}" target="_blank" style="color:var(--primary); font-size:0.78rem; font-weight:700; text-decoration:none;">🗺 Xaritada ko'rish</a>`
+            : `<a href="tel:${b.phone}" style="color:var(--primary); font-size:0.78rem; font-weight:700; text-decoration:none;">📞 Bog'lanish</a>`}
+        </div>
+      `).join("");
+    }
+
+    function navTo(view) {
+      currentView = view;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`btn-${view}`).classList.add('active');
+      document.getElementById('top-filters').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-cart').classList.toggle('hidden', view !== 'cart');
+      document.getElementById('view-history').classList.toggle('hidden', view !== 'history');
+      document.getElementById('view-branches').classList.toggle('hidden', view !== 'branches');
+      if (view === 'cart') renderCart();
+      if (view === 'history') loadHistory();
     }
 
     function setDelivery(type) {
       deliveryType = type;
       document.getElementById("opt-delivery").classList.toggle("selected", type === "delivery");
       document.getElementById("opt-pickup").classList.toggle("selected", type === "pickup");
-      document.getElementById("group-address").classList.toggle("hidden", type !== "delivery");
+      document.getElementById("address-box").classList.toggle("hidden", type !== "delivery");
     }
 
     function getGPS() {
       const btn = document.getElementById("btn-gps");
-      if (!navigator.geolocation) return alert("GPS ishlamaydi");
-      btn.innerText = "⏳ Aniqlanmoqda...";
-      navigator.geolocation.getCurrentPosition(pos => {
-        coords.lat = pos.coords.latitude;
-        coords.lng = pos.coords.longitude;
-        btn.innerText = "✅ GPS biriktirildi!";
-      }, () => { btn.innerText = "⚠️ GPS ruxsati berilmadi"; });
-    }
+      btn.innerText = "⏳ GPS aniqlanmoqda...";
 
-    function openCheckoutModal(editOrder = null) {
-      document.getElementById("edit-order-id").value = editOrder ? editOrder.id : "";
-      document.getElementById("modal-heading").innerText = editOrder ? `✏️ Buyurtma №${editOrder.id} ni tahrirlash` : "📋 Buyurtmani tasdiqlash";
-      document.getElementById("inp-phone").value = editOrder ? editOrder.phone : (userProfile.phone || "+998 ");
-      document.getElementById("inp-address").value = editOrder ? editOrder.address : (userProfile.last_address || "");
-      document.getElementById("delivery-switch-group").classList.toggle("hidden", !!editOrder);
-
-      let lines = [], total = 0;
-      if (editOrder) {
-        lines.push(editOrder.items_text.replace(/\n/g, "<br>"));
-        total = editOrder.total_amount;
-      } else {
-        for (const [id, q] of Object.entries(cart)) {
-          const p = products.find(x => x.id == id);
-          const sub = p.price * q;
-          total += sub;
-          lines.push(`${p.name} × ${q} = <b>${sub.toLocaleString()} so'm</b>`);
-        }
-      }
-      lines.push(`<hr style="margin:8px 0; border:none; border-top:1px dashed #cbd5e1;">💵 Naqd to'lov: <b>${Number(total).toLocaleString()} so'm</b>`);
-      document.getElementById("summary-box").innerHTML = lines.join("<br>");
-      document.getElementById("checkout-modal").classList.remove("hidden");
-    }
-
-    function closeCheckoutModal() { document.getElementById("checkout-modal").classList.add("hidden"); }
-
-    async function submitOrder() {
-      const editId = document.getElementById("edit-order-id").value;
-      const phone = document.getElementById("inp-phone").value.trim();
-      const addrInput = document.getElementById("inp-address").value.trim();
-
-      if (phone.length < 9) return alert("Telefon raqamni kiriting!");
-
-      if (editId) {
-        await fetch(`${API_URL}/api/orders/${editId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone, address: addrInput })
+      if (tg && tg.LocationManager) {
+        tg.LocationManager.init(() => {
+          if (!tg.LocationManager.isLocationAvailable) {
+            btn.innerText = "⚠️ Telefonda GPS o'chirilgan!";
+            return;
+          }
+          tg.LocationManager.getLocation((loc) => {
+            if (loc && loc.latitude) {
+              coords.lat = loc.latitude;
+              coords.lng = loc.longitude;
+              btn.innerText = `✅ GPS biriktirildi (${loc.latitude.toFixed(4)}, ${loc.longitude.toFixed(4)})`;
+              if (!document.getElementById("order-address").value.trim()) {
+                document.getElementById("order-address").value = "GPS lokatsiya biriktirildi";
+              }
+            } else {
+              btn.innerText = "⚠️ Lokatsiyaga ruxsat berilmadi";
+              tg.LocationManager.openSettings();
+            }
+          });
         });
-        closeCheckoutModal();
-        loadHistory();
         return;
       }
 
-      if (deliveryType === "delivery" && !addrInput && !coords.lat) {
-        return alert("Manzilni kiriting yoki GPS tugmasini bosing!");
+      if (!navigator.geolocation) {
+        btn.innerText = "⚠️ Qurilma GPS ni qo'llab-quvvatlamaydi";
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          coords.lat = pos.coords.latitude;
+          coords.lng = pos.coords.longitude;
+          btn.innerText = `✅ GPS biriktirildi (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`;
+          if (!document.getElementById("order-address").value.trim()) {
+            document.getElementById("order-address").value = "GPS lokatsiya biriktirildi";
+          }
+        },
+        () => { btn.innerText = "⚠️ GPS ruxsati berilmadi. Manzilni yozing."; },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function openCheckout(editOrder = null) {
+      document.getElementById("edit-order-id").value = editOrder ? editOrder.id : "";
+      document.getElementById("modal-title").innerText = editOrder ? `✏️ Buyurtma №${editOrder.id} ni tahrirlash` : "📋 Buyurtmani rasmiylashtirish";
+      document.getElementById("del-type-box").classList.toggle("hidden", !!editOrder);
+
+      if (editOrder) {
+        document.getElementById("order-name").value = editOrder.client_name;
+        document.getElementById("order-phone").value = editOrder.phone;
+        document.getElementById("order-address").value = editOrder.address;
+      }
+      document.getElementById("checkout-modal").classList.remove("hidden");
+    }
+
+    function closeCheckout() { document.getElementById("checkout-modal").classList.add("hidden"); }
+
+    async function submitOrder() {
+      const editId = document.getElementById("edit-order-id").value;
+      const name = document.getElementById("order-name").value.trim();
+      const phone = document.getElementById("order-phone").value.trim();
+      const addrInput = document.getElementById("order-address").value.trim();
+
+      if (!name || phone.length < 9) {
+        alert("Iltimos, ism va telefon raqamingizni kiriting!");
+        return;
       }
 
-      let items = [], textLines = [], total = 0;
-      for (const [id, q] of Object.entries(cart)) {
-        const p = products.find(x => x.id == id);
-        items.push({ id: p.id, name: p.name, qty: q, price: p.price });
-        textLines.push(`• ${p.name} — ${q} ta`);
-        total += p.price * q;
-      }
+      const btn = document.getElementById("btn-submit-order");
+      btn.disabled = true;
+      btn.innerText = "⏳ Yuborilmoqda...";
 
-      const finalAddress = deliveryType === "pickup" ? "Labzak dan olib ketish" : (addrInput || "GPS lokatsiya");
+      try {
+        if (editId) {
+          await fetch(`${API_URL}/api/orders/${editId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, address: addrInput })
+          });
+          closeCheckout();
+          loadHistory();
+          return;
+        }
 
-      const res = await fetch(`${API_URL}/api/orders`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: userId, client_name: clientName, phone, delivery_type: deliveryType,
-          address: finalAddress, lat: coords.lat, lng: coords.lng,
-          items, items_text: textLines.join("\n"), total_amount: total
-        })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        cart = {};
-        coords = { lat: null, lng: null };
-        closeCheckoutModal();
-        renderProducts();
-        switchTab("history");
+        if (deliveryType === "delivery" && !addrInput && !coords.lat) {
+          alert("Manzilni kiriting yoki GPS tugmasini bosing!");
+          return;
+        }
+
+        let items = [], textLines = [], total = 0;
+        for (const [id, qty] of Object.entries(cart)) {
+          const p = PRODUCTS.find(item => item.id == id);
+          if (!p) continue;
+          items.push({ id: p.id, name: p.name, qty, price: p.price });
+          textLines.push(`• ${p.name} — ${qty} ta`);
+          total += p.price * qty;
+        }
+
+        const fullAddress = deliveryType === "pickup" ? "Labzak dan olib ketish" : (addrInput || "GPS lokatsiya");
+
+        const res = await fetch(`${API_URL}/api/orders`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: userId,
+            client_name: name,
+            phone,
+            delivery_type: deliveryType,
+            address: fullAddress,
+            lat: coords.lat,
+            lng: coords.lng,
+            items,
+            items_text: textLines.join("\n"),
+            total_amount: total
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          cart = {};
+          coords = { lat: null, lng: null };
+          closeCheckout();
+          renderProducts();
+          navTo('history');
+          alert("✅ Buyurtmangiz qabul qilindi! Navbatchi kuryer tez orada yetkazib beradi.");
+        } else {
+          alert("❌ Xatolik: " + (data.error || "Qayta urinib ko'ring"));
+        }
+      } catch (e) {
+        alert("❌ Serverga ulanib bo'lmadi: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "✅ Tasdiqlash";
       }
     }
 
     async function loadHistory() {
-      const box = document.getElementById("history-list");
-      const res = await fetch(`${API_URL}/api/orders?role=client&user_id=${userId}`);
-      const data = await res.json();
-      if (!data.orders || data.orders.length === 0) {
-        box.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">Buyurtmalar tarixi bo'sh.</div>`;
-        return;
-      }
-      box.innerHTML = data.orders.map(o => {
-        const canEdit = o.status === "NEW";
-        return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; border-bottom:1px dashed var(--border); padding-bottom:8px; margin-bottom:8px;">
-              <b>Buyurtma №${o.id}</b>
-              <span class="status-badge status-${o.status}">${STATUS_UZ[o.status] || o.status}</span>
-            </div>
-            <div style="font-size:0.88rem; white-space:pre-line; margin-bottom:6px;">${o.items_text}</div>
-            <div style="font-size:0.78rem; color:var(--muted);">📞 ${o.phone} • 📍 ${o.address}</div>
-            <div style="font-weight:800; margin-top:6px;">💵 Naqd: ${Number(o.total_amount).toLocaleString()} so'm</div>
-            ${canEdit ? `
-              <div class="order-btns">
-                <button class="btn-sm btn-edit" onclick='openCheckoutModal(${JSON.stringify(o)})'>✏️ Tahrirlash</button>
-                <button class="btn-sm btn-cancel" onclick="cancelMyOrder(${o.id})">❌ Bekor qilish</button>
+      const list = document.getElementById("history-list");
+      try {
+        const res = await fetch(`${API_URL}/api/orders?role=client&user_id=${userId}`);
+        const data = await res.json();
+        if (!data.orders || data.orders.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:40px; color:var(--muted);">Buyurtmalar tarixi bo'sh.</div>`;
+          return;
+        }
+        list.innerHTML = data.orders.map(o => {
+          const canEdit = o.status === "NEW";
+          return `
+            <div style="background:white; padding:12px; border-radius:12px; margin-bottom:10px; border:1px solid var(--border);">
+              <div style="display:flex; justify-content:space-between; margin-bottom:6px; border-bottom:1px dashed var(--border); padding-bottom:6px;">
+                <b>Buyurtma №${o.id}</b>
+                <span class="status-badge status-${o.status}">${STATUS_UZ[o.status] || o.status}</span>
               </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
+              <div style="font-size:0.84rem; white-space:pre-line; margin-bottom:6px;">${o.items_text}</div>
+              <div style="font-size:0.76rem; color:var(--muted); margin-bottom:4px;">📞 ${o.phone} • 📍 ${o.address}</div>
+              <b style="color:var(--primary-dark);">💵 Naqd: ${Number(o.total_amount).toLocaleString()} so'm</b>
+              ${canEdit ? `
+                <div class="order-btns">
+                  <button class="btn-sm btn-edit" onclick='openCheckout(${JSON.stringify(o)})'>✏️ Tahrirlash</button>
+                  <button class="btn-sm btn-cancel" onclick="cancelMyOrder(${o.id})">❌ Bekor qilish</button>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      } catch (e) {
+        list.innerHTML = `<div style="text-align:center; padding:30px; color:#dc2626;">Server bilan aloqa yo'q.</div>`;
+      }
     }
 
     async function cancelMyOrder(id) {
@@ -381,18 +621,6 @@
       });
       loadHistory();
     }
-
-    function switchTab(tab) {
-      ["catalog", "history", "profile"].forEach(t => {
-        document.getElementById(`tb-${t}`).classList.toggle("active", t === tab);
-        document.getElementById(`vw-${t}`).classList.toggle("hidden", t !== tab);
-      });
-      document.getElementById("cart-bar").classList.toggle("hidden", tab !== "catalog");
-      if (tab === "history") loadHistory();
-      if (tab === "profile") init();
-    }
-
-    init();
   </script>
 </body>
 </html>
